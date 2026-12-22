@@ -1,0 +1,6 @@
+{
+  "name": "Golu AI",
+  "description": "Customizable AI companion, personal assistant, Gemini Live voice studio, coding agent, and Android device-control workspace.",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

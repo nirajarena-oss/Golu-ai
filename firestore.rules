@@ -1,0 +1,344 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isStr(val, maxLen) {
+      return val is string && val.size() <= maxLen;
+    }
+
+    function isOptionalStr(data, field, maxLen) {
+      return !(field in data) || data[field] == null || (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    function isOptionalNum(data, field, minVal, maxVal) {
+      return !(field in data) || (data[field] is number && data[field] >= minVal && data[field] <= maxVal);
+    }
+
+    function isOptionalBool(data, field) {
+      return !(field in data) || data[field] is bool;
+    }
+
+    function isOptionalList(data, field, maxLen) {
+      return !(field in data) || (data[field] is list && data[field].size() <= maxLen);
+    }
+
+    function isValidProfile(data, userId) {
+      return data.ownerId == userId
+        && data.keys().hasAll(['ownerId', 'assistantName', 'userNickname', 'personalityMode', 'theme', 'accentColor'])
+        && data.keys().hasOnly([
+          'ownerId', 'userName', 'userNickname', 'assistantName', 'avatarId',
+          'personalityMode', 'customInstructions', 'greetingStyle', 'preferredLanguage',
+          'theme', 'accentColor', 'orbStyle', 'homeCharacter', 'reduceMotion',
+          'glowIntensity', 'animationIntensity', 'memoryEnabled',
+          'activeProvider', 'fallbackProvider', 'activeModel', 'thinkingLevel', 'responseLength',
+          'voiceProvider', 'geminiVoiceName', 'elevenLabsVoiceId', 'elevenLabsModelId',
+          'voiceSpeed', 'voiceVolume', 'autoSpeak', 'liveInterruptMode', 'liveAutoReconnect',
+          'liveInstructions', 'createdAt', 'updatedAt'
+        ])
+        && isStr(data.assistantName, 40) && data.assistantName.size() >= 1
+        && isStr(data.userNickname, 40)
+        && data.personalityMode in ['companion', 'friendly', 'professional', 'coding', 'study']
+        && data.theme in ['dark', 'light', 'system']
+        && data.accentColor in ['violet', 'pink', 'indigo', 'rose', 'cyan']
+        && isOptionalStr(data, 'orbStyle', 24)
+        && isOptionalStr(data, 'homeCharacter', 24)
+        && isOptionalBool(data, 'reduceMotion')
+        && isOptionalStr(data, 'userName', 80)
+        && isOptionalStr(data, 'avatarId', 64)
+        && isOptionalStr(data, 'customInstructions', 2000)
+        && isOptionalStr(data, 'greetingStyle', 24)
+        && isOptionalStr(data, 'preferredLanguage', 16)
+        && isOptionalStr(data, 'activeProvider', 24)
+        && isOptionalStr(data, 'fallbackProvider', 24)
+        && isOptionalStr(data, 'activeModel', 80)
+        && isOptionalStr(data, 'thinkingLevel', 16)
+        && isOptionalStr(data, 'responseLength', 16)
+        && isOptionalStr(data, 'voiceProvider', 24)
+        && isOptionalStr(data, 'geminiVoiceName', 64)
+        && isOptionalStr(data, 'elevenLabsVoiceId', 64)
+        && isOptionalStr(data, 'elevenLabsModelId', 64)
+        && isOptionalStr(data, 'liveInstructions', 1500)
+        && isOptionalNum(data, 'glowIntensity', 0, 100)
+        && isOptionalNum(data, 'animationIntensity', 0, 100)
+        && isOptionalNum(data, 'voiceSpeed', 0.5, 2.0)
+        && isOptionalNum(data, 'voiceVolume', 0, 1)
+        && isOptionalBool(data, 'memoryEnabled')
+        && isOptionalBool(data, 'autoSpeak')
+        && isOptionalBool(data, 'liveInterruptMode')
+        && isOptionalBool(data, 'liveAutoReconnect');
+    }
+
+    function isValidConversation(data, userId) {
+      return data.ownerId == userId
+        && data.keys().hasAll(['ownerId', 'title'])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'projectId', 'provider', 'model',
+          'personalityMode', 'lastMessagePreview', 'messageCount',
+          'createdAt', 'updatedAt'
+        ])
+        && isStr(data.title, 120)
+        && isOptionalStr(data, 'projectId', 128)
+        && isOptionalStr(data, 'provider', 32)
+        && isOptionalStr(data, 'model', 80)
+        && isOptionalStr(data, 'personalityMode', 32)
+        && isOptionalStr(data, 'lastMessagePreview', 240)
+        && isOptionalNum(data, 'messageCount', 0, 100000);
+    }
+
+    function isValidMessage(data, userId) {
+      return data.ownerId == userId
+        && data.keys().hasAll(['ownerId', 'role', 'content'])
+        && data.keys().hasOnly([
+          'ownerId', 'role', 'content', 'provider', 'model',
+          'sources', 'attachmentNames', 'toolEvents', 'createdAt', 'updatedAt'
+        ])
+        && data.role in ['user', 'assistant', 'system']
+        && isStr(data.content, 64000)
+        && isOptionalStr(data, 'provider', 32)
+        && isOptionalStr(data, 'model', 80)
+        && isOptionalList(data, 'sources', 20)
+        && isOptionalList(data, 'attachmentNames', 10)
+        && isOptionalList(data, 'toolEvents', 20);
+    }
+
+    function isValidMemory(data, userId) {
+      return data.ownerId == userId
+        && data.keys().hasAll(['ownerId', 'title', 'content', 'category', 'enabled'])
+        && data.keys().hasOnly(['ownerId', 'title', 'content', 'category', 'enabled', 'createdAt', 'updatedAt'])
+        && isStr(data.title, 100)
+        && isStr(data.content, 1000)
+        && data.category in ['preference', 'personal', 'project', 'instruction', 'style']
+        && data.enabled is bool;
+    }
+
+    function isValidProject(data, userId) {
+      return data.ownerId == userId
+        && data.keys().hasAll(['ownerId', 'name', 'type'])
+        && data.keys().hasOnly(['ownerId', 'name', 'type', 'description', 'instructions', 'notes', 'createdAt', 'updatedAt'])
+        && isStr(data.name, 100) && data.name.size() >= 1
+        && data.type in ['android', 'website', 'ai-assistant', 'coding', 'youtube', 'study', 'custom']
+        && isOptionalStr(data, 'description', 500)
+        && isOptionalStr(data, 'instructions', 2000)
+        && isOptionalStr(data, 'notes', 4000);
+    }
+
+    function isValidProjectFile(data, userId) {
+      return data.ownerId == userId
+        && data.keys().hasAll(['ownerId', 'path', 'name', 'content'])
+        && data.keys().hasOnly(['ownerId', 'path', 'name', 'language', 'content', 'createdAt', 'updatedAt'])
+        && isStr(data.path, 240)
+        && isStr(data.name, 120)
+        && isOptionalStr(data, 'language', 32)
+        && isStr(data.content, 180000);
+    }
+
+    function isValidTask(data, userId) {
+      return data.ownerId == userId
+        && data.keys().hasAll(['ownerId', 'title', 'completed'])
+        && data.keys().hasOnly(['ownerId', 'title', 'notes', 'projectId', 'dueDate', 'recurring', 'completed', 'createdAt', 'updatedAt'])
+        && isStr(data.title, 160) && data.title.size() >= 1
+        && isOptionalStr(data, 'notes', 1000)
+        && isOptionalStr(data, 'projectId', 128)
+        && isOptionalStr(data, 'dueDate', 40)
+        && isOptionalStr(data, 'recurring', 16)
+        && data.completed is bool;
+    }
+
+    function isValidApiConfig(data, userId) {
+      return data.ownerId == userId
+        && data.keys().hasAll(['ownerId', 'serviceId', 'enabled'])
+        && data.keys().hasOnly([
+          'ownerId', 'serviceId', 'name', 'enabled', 'model', 'baseUrl',
+          'voiceId', 'language', 'stability', 'similarity', 'style', 'speed',
+          'lastTestStatus', 'lastTestMessage', 'updatedAt'
+        ])
+        && isStr(data.serviceId, 48)
+        && isOptionalStr(data, 'name', 80)
+        && data.enabled is bool
+        && isOptionalStr(data, 'model', 100)
+        && isOptionalStr(data, 'baseUrl', 240)
+        && isOptionalStr(data, 'voiceId', 80)
+        && isOptionalStr(data, 'language', 32)
+        && isOptionalNum(data, 'stability', 0, 1)
+        && isOptionalNum(data, 'similarity', 0, 1)
+        && isOptionalNum(data, 'style', 0, 1)
+        && isOptionalNum(data, 'speed', 0.5, 2.0)
+        && isOptionalStr(data, 'lastTestStatus', 24)
+        && isOptionalStr(data, 'lastTestMessage', 300);
+    }
+
+    function isValidUploadedFile(data, userId) {
+      return data.ownerId == userId
+        && data.keys().hasAll(['ownerId', 'name', 'mimeType'])
+        && data.keys().hasOnly(['ownerId', 'name', 'mimeType', 'size', 'summary', 'extractedText', 'createdAt'])
+        && isStr(data.name, 160)
+        && isStr(data.mimeType, 120)
+        && isOptionalNum(data, 'size', 0, 50000000)
+        && isOptionalStr(data, 'summary', 4000)
+        && isOptionalStr(data, 'extractedText', 120000);
+    }
+
+    function isValidSearchHistory(data, userId) {
+      return data.ownerId == userId
+        && data.keys().hasAll(['ownerId', 'query'])
+        && data.keys().hasOnly(['ownerId', 'query', 'summary', 'sources', 'createdAt'])
+        && isStr(data.query, 300)
+        && isOptionalStr(data, 'summary', 12000)
+        && isOptionalList(data, 'sources', 20);
+    }
+
+    function isValidNotification(data, userId) {
+      return data.ownerId == userId
+        && data.keys().hasAll(['ownerId', 'title', 'read'])
+        && data.keys().hasOnly(['ownerId', 'title', 'body', 'read', 'createdAt'])
+        && isStr(data.title, 120)
+        && isOptionalStr(data, 'body', 500)
+        && data.read is bool;
+    }
+
+    function isValidActivityLog(data, userId) {
+      return data.ownerId == userId
+        && data.keys().hasAll(['ownerId', 'action', 'category'])
+        && data.keys().hasOnly(['ownerId', 'action', 'category', 'details', 'createdAt'])
+        && isStr(data.action, 100)
+        && isStr(data.category, 40)
+        && isOptionalStr(data, 'details', 500);
+    }
+
+    match /users/{userId} {
+      allow read, write: if false;
+
+      match /profile/{docId} {
+        allow get: if isOwner(userId) && isValidId(docId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(docId) && isValidProfile(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(docId) && isValidProfile(incoming(), userId)
+          && incoming().ownerId == existing().ownerId;
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+
+      match /conversations/{convId} {
+        allow get: if isOwner(userId) && isValidId(convId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(convId) && isValidConversation(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(convId) && isValidConversation(incoming(), userId)
+          && incoming().ownerId == existing().ownerId;
+        allow delete: if isOwner(userId) && isValidId(convId);
+
+        match /messages/{msgId} {
+          allow get: if isOwner(userId) && isValidId(convId) && isValidId(msgId);
+          allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+          allow create: if isOwner(userId) && isValidId(convId) && isValidId(msgId) && isValidMessage(incoming(), userId);
+          allow update: if isOwner(userId) && isValidId(convId) && isValidId(msgId) && isValidMessage(incoming(), userId)
+            && incoming().ownerId == existing().ownerId;
+          allow delete: if isOwner(userId) && isValidId(convId) && isValidId(msgId);
+        }
+      }
+
+      match /memories/{memoryId} {
+        allow get: if isOwner(userId) && isValidId(memoryId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(memoryId) && isValidMemory(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(memoryId) && isValidMemory(incoming(), userId)
+          && incoming().ownerId == existing().ownerId;
+        allow delete: if isOwner(userId) && isValidId(memoryId);
+      }
+
+      match /projects/{projectId} {
+        allow get: if isOwner(userId) && isValidId(projectId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(projectId) && isValidProject(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(projectId) && isValidProject(incoming(), userId)
+          && incoming().ownerId == existing().ownerId;
+        allow delete: if isOwner(userId) && isValidId(projectId);
+
+        match /files/{fileId} {
+          allow get: if isOwner(userId) && isValidId(projectId) && isValidId(fileId);
+          allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+          allow create: if isOwner(userId) && isValidId(projectId) && isValidId(fileId) && isValidProjectFile(incoming(), userId);
+          allow update: if isOwner(userId) && isValidId(projectId) && isValidId(fileId) && isValidProjectFile(incoming(), userId)
+            && incoming().ownerId == existing().ownerId;
+          allow delete: if isOwner(userId) && isValidId(projectId) && isValidId(fileId);
+        }
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isOwner(userId) && isValidId(taskId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(taskId) && isValidTask(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(taskId) && isValidTask(incoming(), userId)
+          && incoming().ownerId == existing().ownerId;
+        allow delete: if isOwner(userId) && isValidId(taskId);
+      }
+
+      match /api_configs/{serviceId} {
+        allow get: if isOwner(userId) && isValidId(serviceId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(serviceId) && isValidApiConfig(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(serviceId) && isValidApiConfig(incoming(), userId)
+          && incoming().ownerId == existing().ownerId;
+        allow delete: if isOwner(userId) && isValidId(serviceId);
+      }
+
+      match /files/{fileId} {
+        allow get: if isOwner(userId) && isValidId(fileId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(fileId) && isValidUploadedFile(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(fileId) && isValidUploadedFile(incoming(), userId)
+          && incoming().ownerId == existing().ownerId;
+        allow delete: if isOwner(userId) && isValidId(fileId);
+      }
+
+      match /search_history/{searchId} {
+        allow get: if isOwner(userId) && isValidId(searchId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(searchId) && isValidSearchHistory(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(searchId) && isValidSearchHistory(incoming(), userId)
+          && incoming().ownerId == existing().ownerId;
+        allow delete: if isOwner(userId) && isValidId(searchId);
+      }
+
+      match /notifications/{notifId} {
+        allow get: if isOwner(userId) && isValidId(notifId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(notifId) && isValidNotification(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(notifId) && isValidNotification(incoming(), userId)
+          && incoming().ownerId == existing().ownerId;
+        allow delete: if isOwner(userId) && isValidId(notifId);
+      }
+
+      match /activity_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isOwner(userId) && isValidId(logId) && isValidActivityLog(incoming(), userId);
+        allow update: if isOwner(userId) && isValidId(logId) && isValidActivityLog(incoming(), userId)
+          && incoming().ownerId == existing().ownerId;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+    }
+  }
+}

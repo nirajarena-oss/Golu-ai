@@ -1,0 +1,242 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@import "highlight.js/styles/atom-one-dark.css";
+
+:root {
+  --accent-primary: #c084fc;
+  --accent-secondary: #ec4899;
+  --accent-rgb: 192 132 252;
+  --accent-glow: rgba(192, 132, 252, 0.28);
+  --glow-strength: 0.7;
+  --anim-speed: 1;
+}
+
+html[data-accent="violet"] {
+  --accent-primary: #a855f7;
+  --accent-secondary: #ec4899;
+  --accent-rgb: 168 85 247;
+  --accent-glow: rgba(168, 85, 247, 0.30);
+}
+
+html[data-accent="pink"] {
+  --accent-primary: #ec4899;
+  --accent-secondary: #a855f7;
+  --accent-rgb: 236 72 153;
+  --accent-glow: rgba(236, 72, 153, 0.30);
+}
+
+html[data-accent="indigo"] {
+  --accent-primary: #6366f1;
+  --accent-secondary: #a855f7;
+  --accent-rgb: 99 102 241;
+  --accent-glow: rgba(99, 102, 241, 0.30);
+}
+
+html[data-accent="rose"] {
+  --accent-primary: #f43f5e;
+  --accent-secondary: #d946ef;
+  --accent-rgb: 244 63 94;
+  --accent-glow: rgba(244, 63, 94, 0.28);
+}
+
+html[data-accent="cyan"] {
+  --accent-primary: #22d3ee;
+  --accent-secondary: #818cf8;
+  --accent-rgb: 34 211 238;
+  --accent-glow: rgba(34, 211, 238, 0.26);
+}
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Outfit', 'Plus Jakarta Sans', sans-serif;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  .font-script {
+    font-family: 'Caveat', cursive;
+  }
+}
+
+.orb-aura {
+  box-shadow:
+    0 0 calc(48px * var(--glow-strength)) var(--accent-glow),
+    0 0 calc(96px * var(--glow-strength)) rgba(236, 72, 153, 0.14);
+}
+
+/* Cosmic subtle starfield for Chat & atmospheric views */
+.chat-starfield {
+  background-color: #0b0719;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255, 255, 255, 0.28), transparent),
+    radial-gradient(1.2px 1.2px at 34% 8%, rgba(216, 180, 254, 0.35), transparent),
+    radial-gradient(1.5px 1.5px at 67% 14%, rgba(255, 255, 255, 0.24), transparent),
+    radial-gradient(1px 1px at 88% 22%, rgba(244, 114, 182, 0.28), transparent),
+    radial-gradient(1.5px 1.5px at 19% 46%, rgba(196, 181, 253, 0.22), transparent),
+    radial-gradient(1px 1px at 52% 38%, rgba(255, 255, 255, 0.18), transparent),
+    radial-gradient(1.6px 1.6px at 78% 54%, rgba(255, 255, 255, 0.24), transparent),
+    radial-gradient(1.2px 1.2px at 26% 73%, rgba(244, 114, 182, 0.22), transparent),
+    radial-gradient(1.5px 1.5px at 64% 79%, rgba(196, 181, 253, 0.2), transparent),
+    radial-gradient(1.2px 1.2px at 90% 82%, rgba(255, 255, 255, 0.2), transparent),
+    radial-gradient(ellipse 90% 60% at 50% 0%, rgba(109, 40, 217, 0.22), transparent 65%),
+    radial-gradient(ellipse 80% 50% at 50% 100%, rgba(88, 28, 135, 0.2), transparent 70%);
+}
+
+/* Molten Lava Orb sphere matching the floating center dock button */
+.lava-orb {
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 215, 110, 0.52) 0%, transparent 22%),
+    radial-gradient(circle at 70% 72%, rgba(255, 86, 16, 0.92) 0%, transparent 28%),
+    radial-gradient(circle at 46% 58%, rgba(220, 38, 18, 0.85) 0%, transparent 32%),
+    radial-gradient(circle at 22% 65%, rgba(245, 158, 11, 0.72) 0%, transparent 20%),
+    conic-gradient(from 40deg at 52% 48%, #090404 0deg, #dc260f 44deg, #0b0303 78deg, #f97316 122deg, #0d0504 168deg, #b91c1c 215deg, #0a0404 260deg, #fb923c 308deg, #090404 360deg);
+  box-shadow:
+    inset -6px -8px 16px rgba(0, 0, 0, 0.78),
+    inset 4px 5px 10px rgba(255, 198, 92, 0.4),
+    0 0 18px rgba(249, 115, 22, 0.42),
+    0 0 34px rgba(220, 38, 38, 0.22);
+}
+
+.lava-orb-cracks {
+  background:
+    radial-gradient(circle at 60% 26%, #120605 0%, #120605 16%, transparent 24%),
+    radial-gradient(circle at 25% 42%, #110605 0%, #110605 13%, transparent 22%),
+    radial-gradient(circle at 48% 82%, #140705 0%, #140705 15%, transparent 24%),
+    radial-gradient(circle at 76% 48%, #100504 0%, #100504 12%, transparent 20%);
+  mix-blend-mode: multiply;
+}
+
+.lava-rim-ring {
+  background: conic-gradient(from 190deg, #f7dfaa 0deg, #d99b43 75deg, #4b3117 160deg, #f3d28f 260deg, #a86c25 330deg, #f7dfaa 360deg);
+  box-shadow:
+    0 6px 22px rgba(0, 0, 0, 0.65),
+    0 0 22px rgba(245, 158, 11, 0.26);
+}
+
+@keyframes orb-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.94; }
+  50% { transform: scale(1.045); opacity: 1; }
+}
+
+@keyframes orb-listen {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+@keyframes orb-spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes lava-drift {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(18deg) scale(1.05); }
+}
+
+.animate-orb-breathe {
+  animation: orb-breathe calc(4.8s / max(0.35, var(--anim-speed))) ease-in-out infinite;
+}
+
+.animate-orb-listen {
+  animation: orb-listen calc(1.1s / max(0.35, var(--anim-speed))) ease-in-out infinite;
+}
+
+.animate-orb-ring {
+  animation: orb-spin-slow calc(18s / max(0.35, var(--anim-speed))) linear infinite;
+}
+
+.animate-lava-drift {
+  animation: lava-drift calc(14s / max(0.35, var(--anim-speed))) ease-in-out infinite;
+}
+
+html.reduce-motion .animate-orb-breathe,
+html.reduce-motion .animate-orb-listen,
+html.reduce-motion .animate-orb-ring,
+html.reduce-motion .animate-lava-drift,
+html.reduce-motion .animate-pulse,
+html.reduce-motion .animate-bounce {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-orb-breathe,
+  .animate-orb-listen,
+  .animate-orb-ring,
+  .animate-lava-drift {
+    animation: none !important;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.4);
+}
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(192, 132, 252, 0.22);
+}
+
+/* Markdown prose inside chat bubbles */
+.md-prose p { margin-bottom: 0.65rem; line-height: 1.65; }
+.md-prose p:last-child { margin-bottom: 0; }
+.md-prose ul, .md-prose ol { margin: 0.5rem 0 0.75rem 1.25rem; }
+.md-prose ul { list-style: disc; }
+.md-prose ol { list-style: decimal; }
+.md-prose li { margin-bottom: 0.25rem; }
+.md-prose h1, .md-prose h2, .md-prose h3 { font-weight: 600; margin: 0.9rem 0 0.4rem; }
+.md-prose h1 { font-size: 1.2rem; }
+.md-prose h2 { font-size: 1.08rem; }
+.md-prose h3 { font-size: 0.98rem; }
+.md-prose a { color: var(--accent-primary); text-decoration: underline; text-underline-offset: 2px; }
+.md-prose pre {
+  margin: 0.75rem 0;
+  border-radius: 0.75rem;
+  overflow-x: auto;
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  background: #0d111a;
+  padding: 0.85rem 1rem;
+  font-size: 0.82rem;
+}
+.md-prose code:not(pre code) {
+  background: rgba(148, 163, 184, 0.14);
+  padding: 0.12rem 0.35rem;
+  border-radius: 0.35rem;
+  font-size: 0.85em;
+}
+.md-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.75rem 0;
+  font-size: 0.85rem;
+}
+.md-prose th, .md-prose td {
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  padding: 0.45rem 0.65rem;
+  text-align: left;
+}
+.md-prose blockquote {
+  padding-left: 0.85rem;
+  opacity: 0.85;
+  font-style: italic;
+  margin: 0.5rem 0;
+}
+
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}

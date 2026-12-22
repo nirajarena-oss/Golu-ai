@@ -1,0 +1,278 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile and Assistant Settings",
+      "description": "Persisted custom assistant identity, personality, voice, theme, and provider preferences per user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "maxLength": 80 },
+        "userNickname": { "type": "string", "maxLength": 40 },
+        "assistantName": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "avatarId": { "type": "string", "maxLength": 64 },
+        "personalityMode": {
+          "type": "string",
+          "enum": ["companion", "friendly", "professional", "coding", "study"]
+        },
+        "customInstructions": { "type": "string", "maxLength": 2000 },
+        "greetingStyle": { "type": "string", "enum": ["warm", "playful", "calm", "executive"] },
+        "preferredLanguage": { "type": "string", "enum": ["en", "hi", "hinglish"] },
+        "theme": { "type": "string", "enum": ["dark", "light", "system"] },
+        "accentColor": { "type": "string", "enum": ["violet", "pink", "indigo", "rose", "cyan"] },
+        "orbStyle": { "type": "string", "enum": ["lava", "luminous", "aura", "jarvis"] },
+        "homeCharacter": { "type": "string", "enum": ["artwork", "orb"] },
+        "reduceMotion": { "type": "boolean" },
+        "glowIntensity": { "type": "number" },
+        "animationIntensity": { "type": "number" },
+        "memoryEnabled": { "type": "boolean" },
+        "activeProvider": { "type": "string", "enum": ["gemini", "openai", "anthropic", "custom"] },
+        "fallbackProvider": { "type": "string", "enum": ["none", "gemini", "openai", "anthropic", "custom"] },
+        "activeModel": { "type": "string", "maxLength": 80 },
+        "thinkingLevel": { "type": "string", "enum": ["minimal", "low", "medium", "high"] },
+        "responseLength": { "type": "string", "enum": ["concise", "balanced", "detailed"] },
+        "voiceProvider": { "type": "string", "enum": ["gemini", "elevenlabs", "browser"] },
+        "geminiVoiceName": { "type": "string", "maxLength": 64 },
+        "elevenLabsVoiceId": { "type": "string", "maxLength": 64 },
+        "elevenLabsModelId": { "type": "string", "maxLength": 64 },
+        "voiceSpeed": { "type": "number" },
+        "voiceVolume": { "type": "number" },
+        "autoSpeak": { "type": "boolean" },
+        "liveInterruptMode": { "type": "boolean" },
+        "liveAutoReconnect": { "type": "boolean" },
+        "liveInstructions": { "type": "string", "maxLength": 1500 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "assistantName", "userNickname", "personalityMode", "theme", "accentColor"]
+    },
+    "Conversation": {
+      "title": "Conversation",
+      "description": "A chat thread owned by a single user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 120 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "provider": { "type": "string", "maxLength": 32 },
+        "model": { "type": "string", "maxLength": 80 },
+        "personalityMode": { "type": "string", "maxLength": 32 },
+        "lastMessagePreview": { "type": "string", "maxLength": 240 },
+        "messageCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "A single message within a conversation.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "role": { "type": "string", "enum": ["user", "assistant", "system"] },
+        "content": { "type": "string", "maxLength": 64000 },
+        "provider": { "type": "string", "maxLength": 32 },
+        "model": { "type": "string", "maxLength": 80 },
+        "sources": { "type": "array" },
+        "attachmentNames": { "type": "array" },
+        "toolEvents": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "role", "content"]
+    },
+    "MemoryItem": {
+      "title": "Memory Item",
+      "description": "User-approved preference or context memory for personalized assistant responses.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 100 },
+        "content": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "enum": ["preference", "personal", "project", "instruction", "style"] },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "content", "category", "enabled"]
+    },
+    "Project": {
+      "title": "Project",
+      "description": "Workspace project organizing code files, instructions, notes, and tasks.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 100 },
+        "type": {
+          "type": "string",
+          "enum": ["android", "website", "ai-assistant", "coding", "youtube", "study", "custom"]
+        },
+        "description": { "type": "string", "maxLength": 500 },
+        "instructions": { "type": "string", "maxLength": 2000 },
+        "notes": { "type": "string", "maxLength": 4000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "type"]
+    },
+    "ProjectFile": {
+      "title": "Project File",
+      "description": "Source code or document file inside a project.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "path": { "type": "string", "maxLength": 240 },
+        "name": { "type": "string", "maxLength": 120 },
+        "language": { "type": "string", "maxLength": 32 },
+        "content": { "type": "string", "maxLength": 180000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "path", "name", "content"]
+    },
+    "TaskItem": {
+      "title": "Task or Reminder",
+      "description": "Personal task, due date, and optional reminder.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 160 },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "projectId": { "type": "string", "maxLength": 128 },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "recurring": { "type": "string", "enum": ["none", "daily", "weekly", "monthly"] },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "completed"]
+    },
+    "ApiConfig": {
+      "title": "Service Configuration",
+      "description": "Non-secret integration settings and connection test state. Secret keys remain exclusively on the server.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "serviceId": { "type": "string", "maxLength": 48 },
+        "name": { "type": "string", "maxLength": 80 },
+        "enabled": { "type": "boolean" },
+        "model": { "type": "string", "maxLength": 100 },
+        "baseUrl": { "type": "string", "maxLength": 240 },
+        "voiceId": { "type": "string", "maxLength": 80 },
+        "language": { "type": "string", "maxLength": 32 },
+        "stability": { "type": "number" },
+        "similarity": { "type": "number" },
+        "style": { "type": "number" },
+        "speed": { "type": "number" },
+        "lastTestStatus": { "type": "string", "enum": ["untested", "ok", "error", "missing_key"] },
+        "lastTestMessage": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "serviceId", "enabled"]
+    },
+    "UploadedFile": {
+      "title": "Uploaded Document",
+      "description": "Metadata and extracted text summary for uploaded documents and images.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 160 },
+        "mimeType": { "type": "string", "maxLength": 120 },
+        "size": { "type": "number" },
+        "summary": { "type": "string", "maxLength": 4000 },
+        "extractedText": { "type": "string", "maxLength": 120000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "mimeType"]
+    },
+    "SearchHistory": {
+      "title": "Web Search History",
+      "description": "Saved grounded web searches with source citations.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "query": { "type": "string", "maxLength": 300 },
+        "summary": { "type": "string", "maxLength": 12000 },
+        "sources": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "query"]
+    },
+    "NotificationItem": {
+      "title": "Notification",
+      "description": "In-app notification record for reminders and actions.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 120 },
+        "body": { "type": "string", "maxLength": 500 },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "read"]
+    },
+    "ActivityLog": {
+      "title": "Activity Log",
+      "description": "User-scoped audit log of actions and tool executions.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "action": { "type": "string", "maxLength": 100 },
+        "category": { "type": "string", "maxLength": 40 },
+        "details": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "action", "category"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User's assistant identity and application preferences."
+    },
+    "/users/{userId}/conversations/{convId}": {
+      "schema": { "$ref": "#/entities/Conversation" },
+      "description": "User's chat conversation threads."
+    },
+    "/users/{userId}/conversations/{convId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages inside a user's conversation thread."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/MemoryItem" },
+      "description": "User-approved assistant memory items."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "User's workspace projects."
+    },
+    "/users/{userId}/projects/{projectId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/ProjectFile" },
+      "description": "Files belonging to a user's project."
+    },
+    "/users/{userId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/TaskItem" },
+      "description": "User's tasks and reminders."
+    },
+    "/users/{userId}/api_configs/{serviceId}": {
+      "schema": { "$ref": "#/entities/ApiConfig" },
+      "description": "Non-secret integration settings per service."
+    },
+    "/users/{userId}/files/{fileId}": {
+      "schema": { "$ref": "#/entities/UploadedFile" },
+      "description": "Uploaded files metadata and extracted text summaries."
+    },
+    "/users/{userId}/search_history/{searchId}": {
+      "schema": { "$ref": "#/entities/SearchHistory" },
+      "description": "Saved grounded web search history."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/NotificationItem" },
+      "description": "User notifications."
+    },
+    "/users/{userId}/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "User activity and tool audit trail."
+    }
+  }
+}
